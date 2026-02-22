@@ -1,0 +1,58 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for my_role
+- name: update apt cache
+  ansible.builtin.apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: install nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Ensure nginx is running
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: yes
+
+- name: Install git
+  ansible.builtin.apt:
+    name: git
+    state: present
+    
+- name: Clone or pull the latest code from the repository
+  ansible.builtin.git:
+    repo: https://github.com/mrfahad0907/ggwp.git
+    dest: /var/www/django
+    version: main
+    update: yes
+    clone: yes
+    force: yes
+
+- name: Build and start Docker container with docker-compose
+  community.docker.docker_compose_v2:
+    project_src: /var/www/django
+    build: always
+    state: present
+
+- name: Remove default nginx file
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Restart nginx
+
+- name: deploying django nginx conf
+  ansible.builtin.template:
+    src: django-nginx.conf.j2
+    dest: /etc/nginx/sites-available/django.conf
+    mode: '0644'
+  notify: Restart nginx
+
+- name: enable django site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/django.conf
+    dest: /etc/nginx/sites-enabled/django.conf
+    state: link
+  notify: Restart nginx

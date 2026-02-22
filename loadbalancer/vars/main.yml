@@ -1,0 +1,7 @@
+#SPDX-License-Identifier: MIT-0
+---
+# vars file for loadbalancer
+
+# Define the IP addresses of your Django servers
+DJANGO_SERVER_1_IP: "13.60.67.20"
+DJANGO_SERVER_2_IP: "51.20.253.85"
